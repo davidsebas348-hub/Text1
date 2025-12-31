@@ -1,0 +1,247 @@
+-- Esperar a que el juego cargue
+if not game:IsLoaded() then game.Loaded:Wait() end
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+
+-- Crear GUI principal
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "TPGui"
+ScreenGui.Parent = PlayerGui
+ScreenGui.ResetOnSpawn = false
+
+-- Frame principal
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 220, 0, 350)
+MainFrame.Position = UDim2.new(0.5, -110, 0.3, -175)
+MainFrame.BackgroundColor3 = Color3.fromRGB(35,35,35)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+
+-- Título superior
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1,0,0,30)
+Title.BackgroundColor3 = Color3.fromRGB(20,20,20)
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.TextScaled = true
+Title.Text = "TP HUB"
+Title.Parent = MainFrame
+
+-- Contenedor de pestañas
+local TabsContainer = Instance.new("Frame")
+TabsContainer.Size = UDim2.new(1,0,1,-60)
+TabsContainer.Position = UDim2.new(0,0,0,30)
+TabsContainer.BackgroundTransparency = 1
+TabsContainer.Parent = MainFrame
+
+-- ScrollFrame para TP (pestaña 1)
+local TPScroll = Instance.new("ScrollingFrame")
+TPScroll.Size = UDim2.new(1,0,1,0)
+TPScroll.CanvasSize = UDim2.new(0,0,2,0)
+TPScroll.ScrollBarThickness = 6
+TPScroll.BackgroundTransparency = 1
+TPScroll.Parent = TabsContainer
+
+local TPLayout = Instance.new("UIListLayout")
+TPLayout.Parent = TPScroll
+TPLayout.Padding = UDim.new(0,4)
+TPLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+-- ScrollFrame para jugadores (pestaña 2)
+local PlayerScroll = Instance.new("ScrollingFrame")
+PlayerScroll.Size = UDim2.new(1,0,1,0)
+PlayerScroll.CanvasSize = UDim2.new(0,0,2,0)
+PlayerScroll.ScrollBarThickness = 6
+PlayerScroll.BackgroundTransparency = 1
+PlayerScroll.Visible = false
+PlayerScroll.Parent = TabsContainer
+
+local PlayerLayout = Instance.new("UIListLayout")
+PlayerLayout.Parent = PlayerScroll
+PlayerLayout.Padding = UDim.new(0,4)
+PlayerLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+-- Barra inferior para cambiar pestañas
+local Footer = Instance.new("Frame")
+Footer.Size = UDim2.new(1,0,0,30)
+Footer.Position = UDim2.new(0,0,1,-30)
+Footer.BackgroundColor3 = Color3.fromRGB(20,20,20)
+Footer.Parent = MainFrame
+
+local TabIndex = 1
+
+local TabLabel = Instance.new("TextLabel")
+TabLabel.Size = UDim2.new(0.6,0,1,0)
+TabLabel.Position = UDim2.new(0.2,0,0,0)
+TabLabel.BackgroundTransparency = 1
+TabLabel.TextColor3 = Color3.fromRGB(255,255,255)
+TabLabel.TextScaled = true
+TabLabel.Text = "1/2"
+TabLabel.Parent = Footer
+
+local LeftBtn = Instance.new("TextButton")
+LeftBtn.Size = UDim2.new(0.2,0,1,0)
+LeftBtn.Position = UDim2.new(0,0,0,0)
+LeftBtn.Text = "<"
+LeftBtn.TextScaled = true
+LeftBtn.Parent = Footer
+
+local RightBtn = Instance.new("TextButton")
+RightBtn.Size = UDim2.new(0.2,0,1,0)
+RightBtn.Position = UDim2.new(0.8,0,0,0)
+RightBtn.Text = ">"
+RightBtn.TextScaled = true
+RightBtn.Parent = Footer
+
+-- Función para cambiar pestaña
+local function switchTab()
+    if TabIndex == 1 then
+        TPScroll.Visible = true
+        PlayerScroll.Visible = false
+    else
+        TPScroll.Visible = false
+        PlayerScroll.Visible = true
+    end
+    TabLabel.Text = TabIndex.."/2"
+end
+
+LeftBtn.MouseButton1Click:Connect(function()
+    TabIndex = 1
+    switchTab()
+end)
+
+RightBtn.MouseButton1Click:Connect(function()
+    TabIndex = 2
+    switchTab()
+end)
+
+-- Función para crear botones TP
+local function createTPButton(text, color, vector)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.95,0,0,35)
+    btn.BackgroundColor3 = color
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.Text = text
+    btn.TextScaled = true
+    btn.Parent = TPScroll
+    btn.MouseButton1Click:Connect(function()
+        if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            player.Character.HumanoidRootPart.CFrame = CFrame.new(vector)
+        end
+    end)
+end
+
+-- Botones de TP
+local TPButtons = {
+    {"TP a celda", Color3.fromRGB(0,170,255), Vector3.new(40,29,75)},
+    {"TP a tejado", Color3.fromRGB(255,85,0), Vector3.new(3,54,64)},
+    {"TP a baño", Color3.fromRGB(0,200,0), Vector3.new(58,2,168)},
+    {"TP a cafetería", Color3.fromRGB(200,0,200), Vector3.new(-14,24,192)},
+    {"TP a casa de mascota", Color3.fromRGB(255,170,0), Vector3.new(55,2,134)},
+    {"TP a área de almacén", Color3.fromRGB(0,255,255), Vector3.new(58,2,83)},
+    {"TP a cama", Color3.fromRGB(150,0,255), Vector3.new(-53,2,194)},
+    {"TP a un escondite", Color3.fromRGB(255,0,100), Vector3.new(-62,4,42)},
+    {"TP cerca del guardia", Color3.fromRGB(255,100,0), Vector3.new(-44,1,97)},
+    {"TP a la salida", Color3.fromRGB(0,255,0), Vector3.new(-40,29,193)}
+}
+
+for _,v in ipairs(TPButtons) do
+    createTPButton(v[1], v[2], v[3])
+end
+
+-- Función para actualizar lista de jugadores
+local function updatePlayerList()
+    for _,child in ipairs(PlayerScroll:GetChildren()) do
+        if child:IsA("TextButton") then
+            child:Destroy()
+        end
+    end
+    for _,plr in ipairs(Players:GetPlayers()) do
+        if plr ~= player then
+            local btn = Instance.new("TextButton")
+            btn.Size = UDim2.new(0.95,0,0,35)
+            btn.BackgroundColor3 = Color3.fromRGB(100,100,100)
+            btn.TextColor3 = Color3.fromRGB(255,255,255)
+            btn.Text = plr.Name
+            btn.TextScaled = true
+            btn.Parent = PlayerScroll
+            btn.MouseButton1Click:Connect(function()
+                if plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                    player.Character.HumanoidRootPart.CFrame = plr.Character.HumanoidRootPart.CFrame
+                end
+            end)
+        end
+    end
+end
+
+spawn(function()
+    while true do
+        updatePlayerList()
+        wait(2)
+    end
+end)
+
+-- Botón de minimizar
+local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Size = UDim2.new(0,30,0,30)
+MinimizeBtn.Position = UDim2.new(1,-30,0,0)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
+MinimizeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+MinimizeBtn.Text = "-"
+MinimizeBtn.TextScaled = true
+MinimizeBtn.Parent = MainFrame
+
+local minimized = false
+
+MinimizeBtn.MouseButton1Click:Connect(function()
+    if minimized then
+        -- Restaurar
+        MainFrame.Size = UDim2.new(0,220,0,350)
+        TabsContainer.Visible = true
+        Footer.Visible = true
+        minimized = false
+        MinimizeBtn.Text = "-"
+    else
+        -- Minimizar
+        MainFrame.Size = UDim2.new(0,220,0,30)
+        TabsContainer.Visible = false
+        Footer.Visible = false
+        minimized = true
+        MinimizeBtn.Text = "+"
+    end
+end)
+
+-- Hacer movible aunque esté minimizado
+local dragging, dragInput, dragStart, startPos
+local function update(input)
+    local delta = input.Position - dragStart
+    MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X,
+                                   startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+MainFrame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        update(input)
+    end
+end)
